@@ -1,0 +1,11 @@
+services:
+  web:
+    container_name: markdown-knowledge-hub-web
+    networks:
+      - knowledge
+      - private_infra
+
+networks:
+  private_infra:
+    external: true
+    name: infra-stack_infra
