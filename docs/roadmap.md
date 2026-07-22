@@ -20,8 +20,8 @@
 ## Phase 2: Obsidian synchronization
 
 - [ ] pinned Self-hosted LiveSync plugin guidance
-- [ ] CouchDB hardening and health checks
-- [ ] headless livesync-cli image and mirror daemon
+- [x] CouchDB hardening and health checks
+- [x] headless livesync-cli image and mirror daemon
 - [ ] conflict and recovery integration tests
 - [ ] excluded folders and private-note policy
 

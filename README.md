@@ -32,9 +32,12 @@ The repository currently contains the first vertical slice:
 - private-Wiki web shell;
 - basic browser editor;
 - Docker Compose development deployment;
+- hardened CouchDB 3.5.2 deployment;
+- pinned Self-hosted LiveSync 0.25.83 CLI mirror daemon;
+- encrypted Obsidian Setup URI generation;
 - architecture, synchronization, security, and roadmap documents.
 
-Hybrid search, document ingestion, Obsidian LiveSync automation, and cited AI
+Hybrid search, document ingestion, deeper conflict testing, and cited AI
 answers are planned next.
 
 ## Architecture
@@ -75,6 +78,19 @@ Open http://127.0.0.1:8095.
 
 The default development vault is data/vault. In production, set
 MKH_VAULT_PATH to an absolute host path containing the Markdown vault.
+
+To enable the optional Obsidian synchronization stack:
+
+~~~bash
+LIVESYNC_PUBLIC_URL=https://sync.example.com \
+  scripts/bootstrap-livesync-secrets.sh
+docker compose --profile sync up -d --build
+scripts/generate-obsidian-setup.sh
+~~~
+
+Treat .env and runtime/livesync-setup.txt as secrets. See
+docs/synchronization.md and docs/deployment-server.md before exposing the
+dedicated synchronization endpoint.
 
 ## Local development
 
@@ -123,9 +139,10 @@ core content must remain readable without Obsidian.
 
 ## Security
 
-The application is intended to run behind an authenticated HTTPS reverse
-proxy. Do not expose the API or CouchDB directly to the public Internet.
-Read SECURITY.md before deploying.
+The Wiki is intended to run behind an authenticated HTTPS reverse proxy. Do
+not expose the API or the CouchDB container port directly. Remote LiveSync
+access must use the dedicated HTTPS endpoint with CouchDB Basic authentication
+and strict CORS. Read SECURITY.md before deploying.
 
 ## License
 

@@ -5,6 +5,15 @@ services:
       - knowledge
       - private_infra
 
+  couchdb:
+    container_name: markdown-knowledge-hub-couchdb
+    networks:
+      - knowledge
+      - private_infra
+
+  livesync-cli:
+    container_name: markdown-knowledge-hub-livesync-cli
+
 networks:
   private_infra:
     external: true

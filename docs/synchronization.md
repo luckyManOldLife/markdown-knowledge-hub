@@ -6,14 +6,32 @@ Self-hosted LiveSync is preferred over Git for device synchronization because
 it supports Obsidian desktop and mobile, conflict handling, encryption, and
 efficient incremental transfer.
 
-The upstream livesync-cli can maintain a real server-side vault:
+The pinned upstream livesync-cli runs as a daemon and maintains a real
+server-side vault:
 
 ~~~bash
-livesync-cli /data/livesync-db mirror /data/knowledge-vault
+docker compose \
+  -f docker-compose.yml \
+  -f docker-compose.server.yml \
+  --profile sync up -d --build
 ~~~
 
-The Wiki and indexer read /data/knowledge-vault. They do not read CouchDB
+The Wiki and indexer read /data/vault. They do not read CouchDB
 documents directly.
+
+## Obsidian connection
+
+The deployment creates a Setup URI containing the CouchDB endpoint, generated
+credentials, database name, and end-to-end encryption settings:
+
+~~~bash
+scripts/generate-obsidian-setup.sh
+~~~
+
+Open runtime/livesync-setup.txt on a trusted machine. Install the Self-hosted
+LiveSync plugin in Obsidian, open the obsidian://setuplivesync link, and enter
+the Setup URI passphrase stored on the first line. The file is ignored by Git
+and must be treated as a secret.
 
 ## Operational rules
 
@@ -22,7 +40,9 @@ documents directly.
   service for the same Vault.
 - Back up the Markdown mirror independently from CouchDB.
 - Test conflict recovery before placing important notes in the system.
-- Keep CouchDB private and require credentials.
+- Expose CouchDB only through the dedicated HTTPS reverse proxy and require
+  CouchDB credentials. Do not place an interactive web-login proxy in front of
+  the replication endpoint.
 - Use HTTPS for every remote connection.
 
 ## Encryption

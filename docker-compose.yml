@@ -59,22 +59,88 @@ services:
       - sync
     restart: unless-stopped
     environment:
-      COUCHDB_USER: ${COUCHDB_USER:-knowledge}
-      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:-change-this-before-enabling-sync}
+      COUCHDB_USER: ${COUCHDB_ADMIN_USER:?Run scripts/bootstrap-livesync-secrets.sh first}
+      COUCHDB_PASSWORD: ${COUCHDB_ADMIN_PASSWORD:?Run scripts/bootstrap-livesync-secrets.sh first}
     volumes:
       - couchdb_data:/opt/couchdb/data
+      - ${COUCHDB_CONFIG_PATH:-./runtime/couchdb/local.ini}:/opt/couchdb/etc/local.ini
     ports:
       - "127.0.0.1:${MKH_COUCHDB_PORT:-15984}:5984"
     healthcheck:
       test:
-        - CMD
-        - curl
-        - --fail
-        - http://127.0.0.1:5984/_up
+        - CMD-SHELL
+        - 'curl -fsS -u "$${COUCHDB_USER}:$${COUCHDB_PASSWORD}" http://127.0.0.1:5984/_up >/dev/null'
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s
+    networks:
+      - knowledge
+
+  couchdb-init:
+    image: curlimages/curl:8.14.1
+    profiles:
+      - sync
+    restart: on-failure
+    depends_on:
+      couchdb:
+        condition: service_healthy
+    environment:
+      COUCHDB_INTERNAL_URL: http://couchdb:5984
+      COUCHDB_ADMIN_USER: ${COUCHDB_ADMIN_USER:?Run scripts/bootstrap-livesync-secrets.sh first}
+      COUCHDB_ADMIN_PASSWORD: ${COUCHDB_ADMIN_PASSWORD:?Run scripts/bootstrap-livesync-secrets.sh first}
+      COUCHDB_USER: ${COUCHDB_USER:?Run scripts/bootstrap-livesync-secrets.sh first}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:?Run scripts/bootstrap-livesync-secrets.sh first}
+      COUCHDB_DATABASE: ${COUCHDB_DATABASE:?Run scripts/bootstrap-livesync-secrets.sh first}
+    volumes:
+      - ./deploy/couchdb/init.sh:/couchdb-init.sh:ro
+    entrypoint:
+      - sh
+      - /couchdb-init.sh
+    networks:
+      - knowledge
+
+  livesync-cli:
+    profiles:
+      - sync
+    build:
+      context: .
+      dockerfile: deploy/livesync-cli/Dockerfile
+      args:
+        LIVESYNC_VERSION: 0.25.83
+        LIVESYNC_COMMIT: 977d50566d664c4e94eb2bb3047c00b8e1e21eb1
+    restart: unless-stopped
+    user: "${MKH_UID:-1000}:${MKH_GID:-1000}"
+    environment:
+      LIVESYNC_DB_PATH: /data/database
+      LIVESYNC_VAULT_PATH: /data/vault
+      LIVESYNC_SETTINGS_PATH: /data/database/.livesync/settings.json
+      LIVESYNC_COUCHDB_URL: http://couchdb:5984
+      COUCHDB_USER: ${COUCHDB_USER:?Run scripts/bootstrap-livesync-secrets.sh first}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:?Run scripts/bootstrap-livesync-secrets.sh first}
+      COUCHDB_DATABASE: ${COUCHDB_DATABASE:?Run scripts/bootstrap-livesync-secrets.sh first}
+      LIVESYNC_E2EE_PASSPHRASE: ${LIVESYNC_E2EE_PASSPHRASE:?Run scripts/bootstrap-livesync-secrets.sh first}
+      LIVESYNC_SETUP_URI_PASSPHRASE: ${LIVESYNC_SETUP_URI_PASSPHRASE:?Run scripts/bootstrap-livesync-secrets.sh first}
+    depends_on:
+      couchdb-init:
+        condition: service_completed_successfully
+    volumes:
+      - type: bind
+        source: ${MKH_VAULT_PATH:-./data/vault}
+        target: /data/vault
+      - type: bind
+        source: ${LIVESYNC_DATA_PATH:-./runtime/livesync}
+        target: /data/database
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'test -s /data/database/.livesync/settings.json && kill -0 1'
       interval: 15s
       timeout: 5s
       retries: 10
-      start_period: 20s
+      start_period: 45s
+    security_opt:
+      - no-new-privileges:true
     networks:
       - knowledge
 

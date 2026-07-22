@@ -19,6 +19,7 @@ data/index/
 data/livesync/
 data/couchdb/
 data/backups/
+runtime/
 
 # Keep sample Markdown, ignore private runtime content added beside it.
 data/vault/*
