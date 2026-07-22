@@ -1,0 +1,27 @@
+.env
+.DS_Store
+.idea/
+.vscode/
+.playwright-cli/
+
+node_modules/
+.next/
+out/
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+services/api/data/
+
+data/index/
+data/livesync/
+data/couchdb/
+data/backups/
+
+# Keep sample Markdown, ignore private runtime content added beside it.
+data/vault/*
+!data/vault/inbox/
+data/vault/inbox/*
+!data/vault/inbox/welcome.md
