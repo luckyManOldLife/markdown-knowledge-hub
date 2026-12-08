@@ -70,9 +70,10 @@ Obsidian desktop/mobile
 | Wiki/Web | Next.js 16 + React 19 | Wiki、编辑和 AI 使用同一界面 |
 | 文件 API | FastAPI | Python 文档与 AI 生态成熟 |
 | 并发控制 | SHA-256 ETag | 防止多入口静默覆盖 |
-| 全文与向量 | LanceDB | 嵌入式、轻量、索引可重建 |
-| 中文嵌入 | Qwen3-Embedding-0.6B | Apache-2.0、多语言、CPU 可运行 |
-| 重排 | Qwen3-Reranker-0.6B | 提升中文检索精度，按需加载 |
+| 全文与向量 | PostgreSQL + pgvector | 复用现有数据库，支持全文、向量和可重建索引 |
+| 中文嵌入 | 百炼 qwen3.7-text-embedding，1024 维 | 云端效果优先，不占用服务器 CPU 和内存 |
+| 重排 | 百炼 qwen3-rerank | 对中文候选结果做精排 |
+| 生成模型 | OpenAI-compatible gpt-5.6-sol | 通过现有网关接入，模型可替换 |
 | 文档解析 | Docling + MarkItDown | PDF、Office、HTML 转 Markdown |
 | 备份 | Restic + 可选 Git | 加密增量备份与可读版本历史 |
 | 监控 | Prometheus + Loki + Grafana | 复用目标服务器现有设施 |
@@ -83,7 +84,8 @@ Obsidian desktop/mobile
 
 - Web 和 API 约占 300 至 700MB；
 - CouchDB 与 LiveSync 镜像约占 200 至 600MB；
-- 索引服务和本地量化嵌入约占 1 至 2GB；
+- PostgreSQL 与 pgvector 承载可重建的检索索引；
+- Embedding、Rerank 和生成模型均使用云端 API；
 - 生成式模型默认使用可替换的 OpenAI-compatible API；
 - 不在该服务器长期常驻大型本地 LLM。
 
@@ -118,12 +120,19 @@ Obsidian desktop/mobile
 - 浏览器 Markdown 编辑；
 - Docker Compose；
 - API、前端构建和真实浏览器验证。
+- Self-hosted LiveSync、CouchDB 与 livesync-cli 同步链路；
+- PostgreSQL、pgvector 及必要扩展；
+- qwen3.7-text-embedding、qwen3-rerank 和 gpt-5.6-sol 三模型连通性。
+- 支持 source map 的 Markdown parser、标题感知切片和版本化内容哈希；
+- PostgreSQL trigram/pgvector 混合索引与增量对账 indexer；
+- Top 40 召回、RRF、Top 10 重排及明确降级状态；
+- 服务端校验引用的知识问答 API 和响应式 Web Ask 页面；
+- 20 条中文合成评测集、阈值门禁和脱敏结构化日志。
 
 ### 下一阶段
 
-1. Obsidian Wiki links、反向链接、标签和目录树；
-2. Self-hosted LiveSync 与 livesync-cli 容器；
-3. 文件监听、Markdown AST 和增量索引；
-4. 中文混合检索与引用；
-5. AI 问答、MCP 和网页剪藏；
-6. Restic 离站备份与现有监控集成。
+1. 完成生产 RAG 评测、部署和浏览器验收；
+2. 身份传递、细粒度授权和审计边界；
+3. 附件上传、网页剪藏、PDF/Office ingestion；
+4. notebook/folder scope 与 MCP 工具；
+5. Restic 加密离站备份和恢复演练。

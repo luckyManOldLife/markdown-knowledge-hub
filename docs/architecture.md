@@ -40,7 +40,7 @@ Only the content layer is durable. Every other layer must be replaceable.
                                |
                      +---------v---------+
                      | rebuildable index |
-                     | LanceDB + metadata|
+                     | PostgreSQL + pgvector|
                      +---------+---------+
                                |
                      +---------v---------+
@@ -116,12 +116,23 @@ The planned retrieval pipeline is:
 2. retain file path, heading path, content hash, and source offsets;
 3. run lexical and dense retrieval;
 4. combine results with reciprocal rank fusion;
-5. optionally rerank using Qwen3-Reranker-0.6B;
+5. rerank the strongest candidates using qwen3-rerank;
 6. generate answers with exact file and block citations.
 
-Qwen3-Embedding-0.6B is the default local multilingual embedding model.
-Generative models use a provider-neutral OpenAI-compatible adapter. No
-retrieved text may trigger tools or external actions.
+The target deployment uses Alibaba Cloud qwen3.7-text-embedding at 1024
+dimensions, Alibaba Cloud qwen3-rerank, and gpt-5.6-sol through the existing
+OpenAI-compatible gateway. Routine knowledge-base answers use low reasoning
+effort to keep latency and token use proportional to the task.
+
+All provider calls are isolated behind adapters. The Markdown vault remains
+authoritative and the PostgreSQL index remains fully rebuildable. Retrieved
+text is untrusted context and may not trigger tools or external actions.
+
+The three provider adapters, heading-aware parser, incremental indexer,
+PostgreSQL/pgvector repository, hybrid retrieval, citation assembly, and Ask
+interface are implemented. The indexer tracks source observations, content
+hashes, model identity, dimensions, and chunker version so stale derived data
+is rebuilt without changing the Vault.
 
 ## Deployment
 

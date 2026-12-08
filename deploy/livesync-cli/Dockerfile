@@ -25,20 +25,10 @@ RUN npm install \
     && cd src/apps/cli \
     && npm run build
 
-FROM node:22-slim AS runtime-deps
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 make g++ \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /deps
-COPY --from=source /source/src/apps/cli/package.json ./package.json
-RUN npm install --omit=dev
-
 FROM node:22-slim
 
 WORKDIR /app
-COPY --from=runtime-deps /deps/node_modules ./node_modules
+COPY --from=builder /build/node_modules ./node_modules
 COPY --from=builder /build/src/apps/cli/dist ./dist
 COPY --from=source /source/src/apps/cli/docker-entrypoint.sh /usr/local/bin/livesync-cli
 COPY deploy/livesync-cli/generate-setup-uri.mjs /app/generate-setup-uri.mjs

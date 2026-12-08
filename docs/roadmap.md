@@ -11,10 +11,10 @@
 
 ## Phase 1: usable private Wiki
 
-- [ ] Markdown rendering with Obsidian Wiki links and callouts
-- [ ] folder tree, tags, backlinks, and recent notes
+- [x] Markdown rendering with Obsidian Wiki links and callouts
+- [x] folder tree, tags, backlinks, and recent notes
 - [ ] browser editor with preview and attachment upload
-- [ ] authentication integration and audit log
+- [x] authentication integration and audit log
 - [ ] file watcher and incremental page cache
 
 ## Phase 2: Obsidian synchronization
@@ -27,20 +27,21 @@
 
 ## Phase 3: retrieval
 
-- [ ] Markdown AST parser and heading-aware chunking
-- [ ] LanceDB lexical and dense indexes
-- [ ] Qwen3-Embedding-0.6B local embedding service
-- [ ] hybrid retrieval with reciprocal rank fusion
-- [ ] Qwen3 reranking
-- [ ] Chinese search evaluation dataset
+- [x] Markdown AST parser and heading-aware chunking
+- [x] PostgreSQL lexical and pgvector dense indexes
+- [x] Alibaba Cloud qwen3.7 embedding provider adapter
+- [x] hybrid retrieval with reciprocal rank fusion
+- [x] Alibaba Cloud qwen3 reranking provider adapter
+- [x] Chinese search evaluation dataset
 
 ## Phase 4: AI knowledge assistant
 
-- [ ] provider-neutral chat model adapters
-- [ ] file, heading, and source-offset citations
-- [ ] notebook and folder scopes
-- [ ] prompt-injection isolation
-- [ ] AI changes as reviewable Markdown patches
+- [x] provider-neutral OpenAI-compatible chat model adapter
+- [x] joint embedding, reranking, and chat connectivity probe
+- [x] file, heading, and source-offset citations
+- [x] all-notes, folder, and single-note Ask/Search scopes
+- [x] prompt-injection isolation
+- [x] AI changes as reviewable Markdown patches
 - [ ] MCP search, read, create, and update tools
 
 ## Phase 5: ingestion and automation

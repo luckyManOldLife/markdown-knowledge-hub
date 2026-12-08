@@ -8,12 +8,55 @@ services:
     user: "${MKH_UID:-1000}:${MKH_GID:-1000}"
     environment:
       MKH_VAULT_PATH: /data/vault
+      MKH_HISTORY_PATH: /data/history
+      MKH_TRASH_PATH: /data/trash
+      MKH_AUDIT_PATH: /data/audit/events.jsonl
       MKH_MAX_NOTE_BYTES: ${MKH_MAX_NOTE_BYTES:-2097152}
       MKH_CORS_ORIGINS: ${MKH_CORS_ORIGINS:-http://127.0.0.1:8095,http://localhost:8095}
+      MKH_DATABASE_URL: ${MKH_DATABASE_URL:-}
+      MKH_DATABASE_SCHEMA: ${MKH_DATABASE_SCHEMA:-knowledge}
+      MKH_LEXICAL_RETRIEVAL_LIMIT: ${MKH_LEXICAL_RETRIEVAL_LIMIT:-40}
+      MKH_DENSE_RETRIEVAL_LIMIT: ${MKH_DENSE_RETRIEVAL_LIMIT:-40}
+      MKH_FUSION_RETRIEVAL_LIMIT: ${MKH_FUSION_RETRIEVAL_LIMIT:-40}
+      MKH_RERANK_LIMIT: ${MKH_RERANK_LIMIT:-10}
+      MKH_RRF_K: ${MKH_RRF_K:-60}
+      MKH_CONTEXT_MAX_CHARS: ${MKH_CONTEXT_MAX_CHARS:-12000}
+      MKH_QUERY_MAX_CHARS: ${MKH_QUERY_MAX_CHARS:-1000}
+      MKH_ANSWER_MAX_CHARS: ${MKH_ANSWER_MAX_CHARS:-12000}
+      MKH_CITATION_EXCERPT_CHARS: ${MKH_CITATION_EXCERPT_CHARS:-600}
+      MKH_ASK_CONCURRENCY: ${MKH_ASK_CONCURRENCY:-2}
+      MKH_AI_RATE_LIMIT_REQUESTS: ${MKH_AI_RATE_LIMIT_REQUESTS:-20}
+      MKH_AI_RATE_LIMIT_WINDOW_SECONDS: ${MKH_AI_RATE_LIMIT_WINDOW_SECONDS:-60}
+      MKH_TRUSTED_IDENTITY_HEADER: ${MKH_TRUSTED_IDENTITY_HEADER:-X-Forwarded-User}
+      MKH_REQUIRE_WRITE_IDENTITY: ${MKH_REQUIRE_WRITE_IDENTITY:-false}
+      MKH_PROVIDER_RETRY_ATTEMPTS: ${MKH_PROVIDER_RETRY_ATTEMPTS:-3}
+      MKH_PROVIDER_RETRY_BASE_SECONDS: ${MKH_PROVIDER_RETRY_BASE_SECONDS:-0.5}
+      MKH_PROVIDER_RETRY_MAX_SECONDS: ${MKH_PROVIDER_RETRY_MAX_SECONDS:-8}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      CHAT_MODEL: ${CHAT_MODEL:-}
+      CHAT_REASONING_EFFORT: ${CHAT_REASONING_EFFORT:-low}
+      CHAT_MAX_COMPLETION_TOKENS: ${CHAT_MAX_COMPLETION_TOKENS:-2048}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
+      RERANK_URL: ${RERANK_URL:-}
+      RERANK_MODEL: ${RERANK_MODEL:-}
+      AI_REQUEST_TIMEOUT_SECONDS: ${AI_REQUEST_TIMEOUT_SECONDS:-60}
     volumes:
       - type: bind
         source: ${MKH_VAULT_PATH:-./data/vault}
         target: /data/vault
+      - type: bind
+        source: ${MKH_HISTORY_PATH:-./runtime/history}
+        target: /data/history
+      - type: bind
+        source: ${MKH_TRASH_PATH:-./runtime/trash}
+        target: /data/trash
+      - type: bind
+        source: ${MKH_AUDIT_DIR:-./runtime/audit}
+        target: /data/audit
     healthcheck:
       test:
         - CMD
@@ -24,6 +67,59 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    networks:
+      - knowledge
+
+  indexer:
+    build:
+      context: ./services/api
+    restart: unless-stopped
+    user: "${MKH_UID:-1000}:${MKH_GID:-1000}"
+    command:
+      - python
+      - -m
+      - knowledge_hub.indexer
+      - run
+    environment:
+      MKH_VAULT_PATH: /data/vault
+      MKH_MAX_NOTE_BYTES: ${MKH_MAX_NOTE_BYTES:-2097152}
+      MKH_DATABASE_URL: ${MKH_DATABASE_URL:-}
+      MKH_DATABASE_SCHEMA: ${MKH_DATABASE_SCHEMA:-knowledge}
+      MKH_INDEX_SCAN_INTERVAL_SECONDS: ${MKH_INDEX_SCAN_INTERVAL_SECONDS:-10}
+      MKH_INDEX_DELETE_GRACE_SECONDS: ${MKH_INDEX_DELETE_GRACE_SECONDS:-30}
+      MKH_INDEXER_HEALTH_PATH: /tmp/knowledge-hub-indexer-health
+      MKH_INDEX_EXCLUDED_DIRECTORIES: ${MKH_INDEX_EXCLUDED_DIRECTORIES:-_templates}
+      MKH_CHUNK_TARGET_CHARS: ${MKH_CHUNK_TARGET_CHARS:-1200}
+      MKH_CHUNK_MAX_CHARS: ${MKH_CHUNK_MAX_CHARS:-2000}
+      MKH_CHUNK_OVERLAP_CHARS: ${MKH_CHUNK_OVERLAP_CHARS:-160}
+      MKH_EMBEDDING_BATCH_SIZE: ${MKH_EMBEDDING_BATCH_SIZE:-8}
+      MKH_PROVIDER_RETRY_ATTEMPTS: ${MKH_PROVIDER_RETRY_ATTEMPTS:-3}
+      MKH_PROVIDER_RETRY_BASE_SECONDS: ${MKH_PROVIDER_RETRY_BASE_SECONDS:-0.5}
+      MKH_PROVIDER_RETRY_MAX_SECONDS: ${MKH_PROVIDER_RETRY_MAX_SECONDS:-8}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
+      RERANK_URL: ${RERANK_URL:-}
+      RERANK_MODEL: ${RERANK_MODEL:-}
+      AI_REQUEST_TIMEOUT_SECONDS: ${AI_REQUEST_TIMEOUT_SECONDS:-60}
+    volumes:
+      - type: bind
+        source: ${MKH_VAULT_PATH:-./data/vault}
+        target: /data/vault
+        read_only: true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,time; from pathlib import Path; p=Path(os.environ['MKH_INDEXER_HEALTH_PATH']); assert p.is_file() and time.time()-p.stat().st_mtime < 90"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
     networks:
       - knowledge
 

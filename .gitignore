@@ -1,4 +1,5 @@
 .env
+.env.backup-*
 .DS_Store
 .idea/
 .vscode/
@@ -13,6 +14,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.py[cod]
+*.tsbuildinfo
 services/api/data/
 
 data/index/
@@ -26,3 +28,7 @@ data/vault/*
 !data/vault/inbox/
 data/vault/inbox/*
 !data/vault/inbox/welcome.md
+
+# Local verification screenshots and internal task logs
+output/playwright/
+tasks/

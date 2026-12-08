@@ -1,4 +1,18 @@
 services:
+  api:
+    environment:
+      MKH_REQUIRE_WRITE_IDENTITY: ${MKH_REQUIRE_WRITE_IDENTITY:-true}
+      MKH_TRUSTED_IDENTITY_HEADER: ${MKH_TRUSTED_IDENTITY_HEADER:-X-Forwarded-User}
+    networks:
+      - knowledge
+      - database_clients
+
+  indexer:
+    container_name: markdown-knowledge-hub-indexer
+    networks:
+      - knowledge
+      - database_clients
+
   web:
     container_name: markdown-knowledge-hub-web
     networks:
@@ -18,3 +32,6 @@ networks:
   private_infra:
     external: true
     name: infra-stack_infra
+  database_clients:
+    external: true
+    name: infra-stack_mkh_database
