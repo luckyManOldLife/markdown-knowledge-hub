@@ -13,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="zh-CN">
       <body>
         <header className="topbar">
           <Link className="brand" href="/notes">
@@ -21,6 +21,10 @@ export default function RootLayout({
           </Link>
           <nav aria-label="Primary navigation">
             <Link href="/notes">Notes</Link>
+            <Link className="nav-new-note" href="/new">+ New note</Link>
+            <Link href="/trash">Trash</Link>
+            <Link href="/ask">AI Ask</Link>
+            <Link href="/settings/models">Models</Link>
           </nav>
         </header>
         <main className="shell">{children}</main>
