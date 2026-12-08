@@ -1,0 +1,22 @@
+[
+  {"query": "手机怎样导入同步设置？", "expected_path": "同步/手机配置.md", "expected_heading": "接入步骤"},
+  {"query": "移动端需要安装什么插件？", "expected_path": "同步/手机配置.md", "expected_heading": "接入步骤"},
+  {"query": "第一次同步应该从哪里拉取笔记？", "expected_path": "同步/手机配置.md", "expected_heading": "首次同步"},
+  {"query": "如何确认手机电脑网页三端同步正常？", "expected_path": "同步/手机配置.md", "expected_heading": "首次同步"},
+  {"query": "新笔记没有出现在网页端怎么办？", "expected_path": "同步/故障排查.md", "expected_heading": "新笔记没有出现"},
+  {"query": "同步时数据库名称和加密密码要注意什么？", "expected_path": "同步/故障排查.md", "expected_heading": "新笔记没有出现"},
+  {"query": "冲突文件应该如何合并？", "expected_path": "同步/故障排查.md", "expected_heading": "冲突处理"},
+  {"query": "同步异常时可以直接清空 Vault 吗？", "expected_path": "同步/故障排查.md", "expected_heading": "冲突处理"},
+  {"query": "Obsidian 模板目录应该设置成什么？", "expected_path": "笔记/模板与日记.md", "expected_heading": "Templates"},
+  {"query": "会议模板适合包含哪些字段？", "expected_path": "笔记/模板与日记.md", "expected_heading": "Templates"},
+  {"query": "每日笔记应该保存到哪个目录？", "expected_path": "笔记/模板与日记.md", "expected_heading": "Daily Notes"},
+  {"query": "知识库 Web 服务应该直接暴露公网吗？", "expected_path": "运维/反向代理.md", "expected_heading": "公网入口"},
+  {"query": "TLS 证书在哪一层终止？", "expected_path": "运维/反向代理.md", "expected_heading": "公网入口"},
+  {"query": "修改 Nginx 配置前后要检查什么？", "expected_path": "运维/反向代理.md", "expected_heading": "修改配置"},
+  {"query": "数据库升级前需要做什么备份？", "expected_path": "运维/数据库备份.md", "expected_heading": "PostgreSQL"},
+  {"query": "向量索引能代替原始笔记备份吗？", "expected_path": "运维/数据库备份.md", "expected_heading": "PostgreSQL"},
+  {"query": "怎样验证备份真的可信？", "expected_path": "运维/数据库备份.md", "expected_heading": "恢复演练"},
+  {"query": "混合检索怎样合并关键词和向量排名？", "expected_path": "AI/RAG检索.md", "expected_heading": "混合召回"},
+  {"query": "关键词检索和语义检索分别擅长什么？", "expected_path": "AI/RAG检索.md", "expected_heading": "混合召回"},
+  {"query": "生成模型的引用路径可以自己编造吗？", "expected_path": "AI/RAG检索.md", "expected_heading": "重排与引用"}
+]
